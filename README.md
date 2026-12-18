@@ -23,6 +23,31 @@ java -cp target/classes practice.support.Main
 
 Данные хранятся в памяти и удаляются после завершения программы. Java-приложение пока не сохраняет обращения в PostgreSQL.
 
+## Миграции базы данных
+
+Миграции Flyway находятся в `src/main/resources/db/migration`. Файл `V1__create_initial_schema.sql` создаёт таблицы и основную структуру базы. Файл `V2__enforce_agent_ticket_rules.sql` добавляет ограничения для назначений тикетов.
+
+Для запуска PostgreSQL и применения миграций выполните команды из корневой папки проекта:
+
+```bash
+docker compose up -d database
+mvn flyway:migrate -Dflyway.url=jdbc:postgresql://localhost:55432/player_support -Dflyway.user=support_app -Dflyway.password=local_dev_password
+```
+
+Flyway применяет файлы по порядку и записывает выполненные версии в таблицу `flyway_schema_history`. При повторном запуске уже применённые миграции пропускаются. Изменения схемы оформляются новым файлом, например `V3__add_new_field.sql`; ранее применённые миграции не редактируются.
+
+Остановить PostgreSQL, сохранив данные:
+
+```bash
+docker compose down
+```
+
+Удалить контейнер и том с данными базы:
+
+```bash
+docker compose down -v
+```
+
 ## Запуск тестов
 
 Из корневой папки проекта выполните:
